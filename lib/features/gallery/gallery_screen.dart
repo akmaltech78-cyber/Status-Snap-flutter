@@ -12,6 +12,7 @@ class GalleryScreen extends StatefulWidget {
 
 class _GalleryScreenState extends State<GalleryScreen> {
   List<File> _savedStatuses = [];
+  bool _isLoading = true;
 
   @override
   void initState() {
@@ -20,14 +21,27 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   Future<void> _loadSavedStatuses() async {
-    final directory = await getExternalStorageDirectory();
-    final statusDir = Directory('${directory!.path}/StatusSnap');
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      final directory = await getExternalStorageDirectory();
+      final statusDir = Directory('${directory!.path}/StatusSnap');
 
-    if (await statusDir.exists()) {
-      final statuses = await statusDir.list().toList();
-      setState(() {
-        _savedStatuses = statuses.map((status) => File(status.path)).toList();
-      });
+      if (await statusDir.exists()) {
+        final statuses = await statusDir.list().toList();
+        if (mounted) {
+          setState(() {
+            _savedStatuses = statuses.map((status) => File(status.path)).toList();
+          });
+        }
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -42,44 +56,58 @@ class _GalleryScreenState extends State<GalleryScreen> {
       appBar: AppBar(
         title: const Text('Gallery'),
       ),
-      body: _savedStatuses.isEmpty
-          ? const Center(
-              child: Text('No saved statuses found.'),
-            )
-          : GridView.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 8.0,
-                mainAxisSpacing: 8.0,
-              ),
-              itemCount: _savedStatuses.length,
-              itemBuilder: (context, index) {
-                final status = _savedStatuses[index];
-                return GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => MediaPreviewScreen(status: status),
-                      ),
-                    ).then((_) => _loadSavedStatuses());
-                  },
-                  child: Stack(
-                    children: [
-                      Image.file(status, fit: BoxFit.cover),
-                      Positioned(
-                        top: 0,
-                        right: 0,
-                        child: IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.white),
-                          onPressed: () => _deleteStatus(status),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _savedStatuses.isEmpty
+              ? const Center(
+                  child: Text('No saved statuses found.'),
+                )
+              : GridView.builder(
+                  padding: const EdgeInsets.all(8.0),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 8.0,
+                    mainAxisSpacing: 8.0,
+                  ),
+                  itemCount: _savedStatuses.length,
+                  itemBuilder: (context, index) {
+                    final status = _savedStatuses[index];
+                    final isVideo = status.path.endsWith('.mp4');
+
+                    return Semantics(
+                      label: 'Saved ${isVideo ? 'video' : 'image'} status',
+                      child: GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => MediaPreviewScreen(status: status),
+                            ),
+                          ).then((_) => _loadSavedStatuses());
+                        },
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.file(status, fit: BoxFit.cover),
+                            if (isVideo)
+                              const Center(
+                                child: Icon(Icons.play_circle_fill, color: Colors.white70, size: 50),
+                              ),
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: IconButton(
+                                icon: const Icon(Icons.delete, color: Colors.white),
+                                tooltip: 'Delete Status',
+                                onPressed: () => _deleteStatus(status),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                );
-              },
-            ),
+                    );
+                  },
+                ),
     );
   }
 }

@@ -53,45 +53,59 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('StatusSnap'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.photo_library),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const GalleryScreen()),
-              );
-            },
+      body: Container(
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/textures/noise_texture.png'),
+            fit: BoxFit.cover,
+            opacity: 0.05,
           ),
-          IconButton(
-            icon: const Icon(Icons.settings),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SettingsScreen()),
-              );
-            },
-          ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(text: 'Images'),
-            Tab(text: 'Videos'),
-          ],
         ),
-      ),
-      body: _isLoading
-          ? const ShimmerGrid()
-          : TabBarView(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            title: const Text('StatusSnap'),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.photo_library),
+                tooltip: 'Open Gallery',
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const GalleryScreen()),
+                  );
+                },
+              ),
+              IconButton(
+                icon: const Icon(Icons.settings),
+                tooltip: 'Open Settings',
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const SettingsScreen()),
+                  );
+                },
+              ),
+            ],
+            bottom: TabBar(
               controller: _tabController,
-              children: [
-                ImageStatusTab(statuses: _statuses),
-                VideoStatusTab(statuses: _statuses),
+              tabs: const [
+                Tab(text: 'Images'),
+                Tab(text: 'Videos'),
               ],
             ),
+          ),
+          body: _isLoading
+              ? const ShimmerGrid()
+              : TabBarView(
+                  controller: _tabController,
+                  children: [
+                    ImageStatusTab(statuses: _statuses),
+                    VideoStatusTab(statuses: _statuses),
+                  ],
+                ),
+        ),
+      ),
     );
   }
 }

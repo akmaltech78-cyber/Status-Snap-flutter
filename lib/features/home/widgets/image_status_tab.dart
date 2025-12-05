@@ -12,10 +12,33 @@ class ImageStatusTab extends StatelessWidget {
     final imageStatuses = statuses.where((status) => status.path.endsWith('.jpg')).toList();
 
     if (imageStatuses.isEmpty) {
-      return const Center(child: Text('No image statuses found.'));
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.image_not_supported_outlined,
+              size: 80,
+              color: Colors.grey[400],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No Image Statuses',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'View statuses in WhatsApp to see them here.',
+              style: Theme.of(context).textTheme.bodyLarge,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
     }
 
     return GridView.builder(
+      padding: const EdgeInsets.all(8.0),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 8.0,
@@ -33,7 +56,23 @@ class ImageStatusTab extends StatelessWidget {
               ),
             );
           },
-          child: Image.file(status, fit: BoxFit.cover),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12.0),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  spreadRadius: 2,
+                  blurRadius: 5,
+                  offset: const Offset(0, 3), // changes position of shadow
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12.0),
+              child: Image.file(status, fit: BoxFit.cover),
+            ),
+          ),
         );
       },
     );
